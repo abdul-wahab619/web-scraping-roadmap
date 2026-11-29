@@ -18,6 +18,7 @@ LOG_LEVEL = "INFO"
 
 ITEM_PIPELINES = {
     "scraper.pipelines.ProductValidationPipeline": 300,
+    "scraper.pipelines.DatabasePipeline": 400,
 }
 DOWNLOADER_MIDDLEWARES = {
     "scraper.middlewares.ScrapeGuardAuditMiddleware": 560,
