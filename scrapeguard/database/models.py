@@ -46,7 +46,10 @@ class Product(Base):
         String(50),
         nullable=False,
     )
-
+    content_hash: Mapped[str | None] = mapped_column(
+        String(64),
+        nullable=True,
+    )
     product_url: Mapped[str] = mapped_column(
         String(1000),
         unique=True,

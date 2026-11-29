@@ -53,12 +53,13 @@ class DatabasePipeline:
     def process_item(self, item):
         product_data = dict(item)
 
-        upsert_product(
+        result = upsert_product(
             product_data=product_data,
             crawl_run_id=self.crawl_run_id,
         )
 
         self.stats.inc_value("scrapeguard/db/upserted")
+        self.stats.inc_value(f"scrapeguard/db/{result}")
 
         return item
 
