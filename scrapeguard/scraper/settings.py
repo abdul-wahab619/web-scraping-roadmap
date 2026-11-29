@@ -53,3 +53,12 @@ ADDONS = {
 SCRAPY_POET_DISCOVER = [
     "scraper.pages",
 ]
+
+SPIDERMON_ENABLED = True
+
+EXTENSIONS = {
+    "spidermon.contrib.scrapy.extensions.Spidermon": 500,
+}
+
+
+SPIDERMON_SPIDER_CLOSE_MONITORS = ("scraper.monitors.SpiderCloseMonitorSuite",)
