@@ -9,7 +9,7 @@ from qa.validators import validate_product
 
 class ProductValidationPipeline:
 
-    def open_spider(self, spider):
+    def open_spider(self):
 
         output_dir = Path("data/processed")
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -36,6 +36,6 @@ class ProductValidationPipeline:
 
         return item
 
-    def close_spider(self, spider):
+    def close_spider(self):
 
         self.invalid_file.close()

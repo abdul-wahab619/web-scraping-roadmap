@@ -45,3 +45,11 @@ RETRY_HTTP_CODES = [
 ]
 
 DOWNLOAD_TIMEOUT = 20
+
+ADDONS = {
+    "scrapy_poet.Addon": 300,
+}
+
+SCRAPY_POET_DISCOVER = [
+    "scraper.pages",
+]

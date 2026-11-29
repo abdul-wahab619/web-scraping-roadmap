@@ -1,8 +1,8 @@
 import scrapy
 
-from scrapy.linkextractors import LinkExtractor
-from scrapy.spidermiddlewares.httperror import HttpError
-
+from scraper.pages.listing import BooksListingPage
+from scraper.pages.product import BookProductPage
+from scraper.items import ProductItem
 from scraper.loaders import ProductLoader
 
 
@@ -14,9 +14,9 @@ class BooksSpider(scrapy.Spider):
 
     start_urls = ["https://books.toscrape.com/"]
 
-    product_links = LinkExtractor(restrict_css="article.product_pod")
+    # product_links = LinkExtractor(restrict_css="article.product_pod")
 
-    pagination_links = LinkExtractor(restrict_css="li.next")
+    # pagination_links = LinkExtractor(restrict_css="li.next")
 
     def __init__(self, max_listing_pages=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -25,56 +25,55 @@ class BooksSpider(scrapy.Spider):
 
         self.listing_pages = 0
 
-    def parse(self, response):
+    def parse(self, response, page: BooksListingPage):
 
         self.listing_pages += 1
 
         self.logger.info(
-            "Processing listing page %s: %s", self.listing_pages, response.url
+            "Processing listing page %s: %s",
+            self.listing_pages,
+            response.url,
         )
 
-        # Discover product detail links
-        for link in self.product_links.extract_links(response):
+        # Follow individual product links
+        yield from response.follow_all(
+            page.product_links(),
+            callback=self.parse_product,
+            errback=self.handle_request_error,
+        )
 
+        # Respect the listing page limit
+        if (
+            self.max_listing_pages is not None
+            and self.listing_pages >= self.max_listing_pages
+        ):
+            self.logger.info(
+                "Reached listing page limit: %s",
+                self.max_listing_pages,
+            )
+            return
+
+        # Follow pagination
+        next_page = page.next_page_url()
+
+        if next_page:
             yield response.follow(
-                link.url,
-                callback=self.parse_product,
+                next_page,
+                callback=self.parse,
                 errback=self.handle_request_error,
             )
 
-        # Follow the next listing page
-        if (
-            self.max_listing_pages is None
-            or self.listing_pages < self.max_listing_pages
-        ):
+    def parse_product(self, response, page: BookProductPage):
 
-            for link in self.pagination_links.extract_links(response):
+        raw_data = page.to_item()
 
-                yield response.follow(
-                    link.url,
-                    callback=self.parse,
-                    errback=self.handle_request_error,
-                )
+        loader = ProductLoader(item=ProductItem())
 
-    def parse_product(self, response):
+        for field, value in raw_data.items():
+            if value is not None:
+                loader.add_value(field, value)
 
-        loader = ProductLoader(response=response)
-
-        loader.add_css("title", "div.product_main h1::text")
-
-        loader.add_css("price", "div.product_main p.price_color::text")
-
-        loader.add_css("rating", "div.product_main p.star-rating::attr(class)")
-
-        loader.add_css("availability", "div.product_main p.availability::text")
-
-        loader.add_css("category", "ul.breadcrumb li:nth-last-child(2) a::text")
-
-        loader.add_value("product_url", response.url)
-
-        item = loader.load_item()
-
-        yield item
+        yield loader.load_item()
 
     def handle_request_error(self, failure):
 
