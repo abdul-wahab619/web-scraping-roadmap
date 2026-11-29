@@ -20,5 +20,28 @@ ITEM_PIPELINES = {
     "scraper.pipelines.ProductValidationPipeline": 300,
 }
 DOWNLOADER_MIDDLEWARES = {
-    "scraper.middlewares.ScrapeGuardAuditMiddleware": 543,
+    "scraper.middlewares.ScrapeGuardAuditMiddleware": 560,
 }
+
+SPIDER_MIDDLEWARES = {
+    "scraper.middlewares.ResponseAuditSpiderMiddleware": 543,
+}
+
+# Retry configuration
+
+RETRY_ENABLED = True
+
+RETRY_TIMES = 3
+
+RETRY_HTTP_CODES = [
+    408,
+    429,
+    500,
+    502,
+    503,
+    504,
+    522,
+    524,
+]
+
+DOWNLOAD_TIMEOUT = 20

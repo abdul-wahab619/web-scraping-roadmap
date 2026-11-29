@@ -1,6 +1,7 @@
 import scrapy
 
 from scrapy.linkextractors import LinkExtractor
+from scrapy.spidermiddlewares.httperror import HttpError
 
 from scraper.loaders import ProductLoader
 
@@ -35,7 +36,11 @@ class BooksSpider(scrapy.Spider):
         # Discover product detail links
         for link in self.product_links.extract_links(response):
 
-            yield response.follow(link.url, callback=self.parse_product)
+            yield response.follow(
+                link.url,
+                callback=self.parse_product,
+                errback=self.handle_request_error,
+            )
 
         # Follow the next listing page
         if (
@@ -45,7 +50,11 @@ class BooksSpider(scrapy.Spider):
 
             for link in self.pagination_links.extract_links(response):
 
-                yield response.follow(link.url, callback=self.parse)
+                yield response.follow(
+                    link.url,
+                    callback=self.parse,
+                    errback=self.handle_request_error,
+                )
 
     def parse_product(self, response):
 
@@ -66,3 +75,29 @@ class BooksSpider(scrapy.Spider):
         item = loader.load_item()
 
         yield item
+
+    def handle_request_error(self, failure):
+
+        request = failure.request
+
+        self.crawler.stats.inc_value("scrapeguard/request_failures")
+
+        response = getattr(failure.value, "response", None)
+
+        if response is not None:
+
+            self.logger.error(
+                "HTTP request failed: status=%s url=%s", response.status, request.url
+            )
+
+            self.crawler.stats.inc_value(
+                f"scrapeguard/final_http_errors/{response.status}"
+            )
+
+        else:
+
+            self.logger.error(
+                "Download failed: url=%s error=%s", request.url, failure.value
+            )
+
+            self.crawler.stats.inc_value("scrapeguard/final_download_errors")
