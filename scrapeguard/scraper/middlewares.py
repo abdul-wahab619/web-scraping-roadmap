@@ -1,4 +1,5 @@
 import time
+import logging
 
 
 class ScrapeGuardAuditMiddleware:
@@ -72,4 +73,30 @@ class ResponseAuditSpiderMiddleware:
 
                 self.stats.inc_value("scrapeguard/spider_items")
 
+            logger.info(
+                "HTTP CACHE FLAGS | URL: %s | FLAGS: %s",
+                response.url,
+                response.flags,
+            )
+
             yield output
+
+
+logger = logging.getLogger(__name__)
+
+
+class ConditionalRequestAuditMiddleware:
+
+    def process_request(self, request):
+        if "books.toscrape.com" in request.url:
+            headers = request.headers.to_tuple_list()
+
+            logger.info(
+                "CONDITIONAL REQUEST | URL: %s | If-None-Match: %s | "
+                "If-Modified-Since: %s",
+                request.url,
+                headers.get("If-None-Match"),
+                headers.get("If-Modified-Since"),
+            )
+
+        return None

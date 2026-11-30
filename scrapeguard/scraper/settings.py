@@ -22,6 +22,7 @@ ITEM_PIPELINES = {
 }
 DOWNLOADER_MIDDLEWARES = {
     "scraper.middlewares.ScrapeGuardAuditMiddleware": 560,
+    "scraper.middlewares.ConditionalRequestAuditMiddleware": 999,
 }
 
 SPIDER_MIDDLEWARES = {
@@ -63,3 +64,24 @@ EXTENSIONS = {
 
 
 SPIDERMON_SPIDER_CLOSE_MONITORS = ("scraper.monitors.SpiderCloseMonitorSuite",)
+
+# HTTP Cache Configuration
+
+HTTPCACHE_ENABLED = True
+
+HTTPCACHE_EXPIRATION_SECS = 0
+
+HTTPCACHE_DIR = "httpcache"
+
+# HTTPCACHE_IGNORE_HTTP_CODES = [404, 500]
+
+HTTPCACHE_STORAGE = "scrapy.extensions.httpcache.FilesystemCacheStorage"
+
+HTTPCACHE_POLICY = "scrapy.extensions.httpcache.RFC2616Policy"
+
+HTTPCACHE_GZIP = True
+DEFAULT_REQUEST_HEADERS = {
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en",
+    "Cache-Control": "max-age=0",
+}

@@ -6,7 +6,7 @@ env/
 # Python cache
 __pycache__/
 *.pyc
-
+httpcache/
 # Environment variables
 .env
 
